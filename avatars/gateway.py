@@ -4,7 +4,7 @@ from avatars import chat, leads, usage
 from avatars.auth import verify_jwt
 from avatars.http import HTTPException
 
-PUBLIC_ROUTES = {"/health", "/v2/get-data-lead", "/v2/add-lead", "/v2/fetch-lead-data", "/v2/chat"}
+PUBLIC_ROUTES = {"/health", "/v2/get-data-lead", "/v2/add-lead", "/v2/chat"}
 
 # (method, path) -> handler(ctx, params, body, headers)
 ROUTES = {
@@ -25,5 +25,6 @@ def dispatch(ctx, method, path, params=None, body=None, headers=None):
         raise HTTPException(404, "Not found")
     if path not in PUBLIC_ROUTES:
         verify_jwt(headers)
-    forwarded = {"x-request-id": headers.get("x-request-id", "-")}
+    forwarded = dict(headers)
+    forwarded["x-request-id"] = headers.get("x-request-id", "-")
     return handler(ctx, params or {}, body, forwarded)
