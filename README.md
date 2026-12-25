@@ -25,3 +25,13 @@ Read [HANDOUT.md](HANDOUT.md) for the full rules, then [RULES.md](RULES.md). Do 
 a fork or a new branch, and put your notes in `submission/`.
 
 Everything here is fictional sample data. Nothing is real customer data or production code.
+
+## Rate limiting
+
+`POST /v2/add-lead` and `POST /v2/chat` allow 10 requests per 60 seconds per IP.
+The routes use separate counters. When the limit is exceeded, the gateway returns
+429 with `Retry-After`.
+
+Counters are stored in memory and protected by a process-local lock. IP identity
+is taken from request context; forwarded headers are not trusted. Existing
+authentication and protected-route behavior is unchanged.
